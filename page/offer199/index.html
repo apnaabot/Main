@@ -17,7 +17,7 @@
     // ==========================================
     const SITE_CONFIG = {
       checkoutUrl: "https://natori.online/checkout.html?item=viral-hooks",
-      deliveryLinkBase64: "aHR0cHM6Ly9kcml2ZS5nb29nbGUuY29t",
+      deliveryLinkBase64: "aHR0cHM6Ly90Lm1lL2puZGlhbm1tc2hpbmRp", // https://t.me/jndianmmshindi
       salePriceText: "₹99",
       mrpPriceText: "₹699",
       numericAmount: 99,
@@ -316,10 +316,10 @@
       <span class="unlock-badge">Payment Verified</span>
       <div class="unlock-title">Access Unlocked!</div>
       <div class="unlock-sub">
-        Aapka payment successful ho gaya hai. Neeche button par click karke apna bundle open karein:
+        Aapka payment successful ho gaya hai. Neeche button par click karke Telegram access open karein:
       </div>
-      <a id="unlockedDriveLink" href="https://drive.google.com" target="_blank" rel="noopener noreferrer" class="drive-btn">
-        <span>OPEN GOOGLE DRIVE BUNDLE</span>
+      <a id="unlockedDriveLink" href="https://t.me/jndianmmshindi" target="_blank" rel="noopener noreferrer" class="drive-btn">
+        <span>JOIN TELEGRAM ACCESS</span>
         <span>→</span>
       </a>
     </div>
@@ -559,7 +559,7 @@
     document.getElementById("stickyMrpPrice").textContent = SITE_CONFIG.mrpPriceText;
     document.getElementById("stepPriceText").textContent = "Pay " + SITE_CONFIG.salePriceText;
 
-    let decodedDriveUrl = "https://drive.google.com";
+    let decodedDriveUrl = "https://t.me/jndianmmshindi";
     try {
       decodedDriveUrl = atob(SITE_CONFIG.deliveryLinkBase64) || decodedDriveUrl;
     } catch (e) {}
