@@ -574,6 +574,10 @@
       } catch (e) {}
     }
 
+    function resetCheckoutLock() {
+      isRedirectingToCheckout = false;
+    }
+
     function triggerDirectCheckout() {
       if (isRedirectingToCheckout) return;
       isRedirectingToCheckout = true;
@@ -590,6 +594,10 @@
       a.style.display = "none";
       document.body.appendChild(a);
       a.click();
+      setTimeout(function () {
+        a.remove();
+        resetCheckoutLock();
+      }, 1500);
     }
 
     let totalSeconds = 15 * 60;
@@ -670,7 +678,8 @@
       }
     })();
 
-    window.addEventListener("pageshow", function() {
+    window.addEventListener("pageshow", function(event) {
+      resetCheckoutLock();
       const params = new URLSearchParams(window.location.search);
       const rawStatus = readQueryStatusCaseInsensitive(params);
       const isPaidParam = ["PAID", "SUCCESS", "SUCCEEDED", "COMPLETED", "PAYMENT_SUCCESS", "PAYMENT_PAID"].includes(rawStatus);
