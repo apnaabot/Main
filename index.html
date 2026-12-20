@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     :root {
       --plum: #5a2b76;
@@ -506,6 +507,7 @@
       cursor: pointer;
     }
     .rzp-submit:hover { background: var(--plum-dark); }
+    .rzp-submit:disabled { opacity: 0.7; cursor: not-allowed; }
     .rzp-secure { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 12px; }
     .status { font-size: 12.5px; color: #b42318; margin-top: 10px; min-height: 16px; text-align: center; }
 
@@ -760,7 +762,7 @@
           <label for="buyerPhone">Mobile Number</label>
           <input id="buyerPhone" name="phone" type="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
 
-          <button type="submit" class="rzp-submit">Proceed to Pay <span id="btnAmount">₹99</span></button>
+          <button type="submit" id="paySubmitBtn" class="rzp-submit">Proceed to Pay <span id="btnAmount">₹99</span></button>
           <div class="status" id="formStatus"></div>
           <div class="rzp-secure">Secured by Razorpay · Instant Digital Access</div>
         </form>
@@ -791,7 +793,8 @@
         deliveryUrl: "https://drive.google.com/file/d/1MFNt3HtmVguLlYSUj6YVL8jO8te6O7Su/view?usp=drivesdk"
       }
     };
-    const CREATE_ORDER_ENDPOINT = "https://YOUR-WORKER-DOMAIN/create-order";
+    const CREATE_ORDER_ENDPOINT = "https://natori-razorpay-order.maharnatori.workers.dev/";
+    const RAZORPAY_KEY_ID = "rzp_live_UEL3FsSnRR6CFe";
     let selected = { id: "", name: "", amount: 0 };
 
     (function startTimer() {
@@ -813,14 +816,93 @@
       document.getElementById("selectedAmount").textContent = "₹" + amount;
       document.getElementById("btnAmount").textContent = "₹" + amount;
       document.getElementById("formStatus").textContent = "";
+      document.getElementById("formStatus").style.color = "#b42318";
+      document.getElementById("paySubmitBtn").disabled = false;
       document.getElementById("checkoutModal").classList.add("show");
     }
     function closeCheckout() { document.getElementById("checkoutModal").classList.remove("show"); }
 
-    document.getElementById("buyerForm").addEventListener("submit", function(e) {
+    document.getElementById("buyerForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      document.getElementById("formStatus").textContent =
-        "Razorpay gateway is not connected yet. For immediate access or assistance, contact cosmofeed9@gmail.com.";
+      const statusEl = document.getElementById("formStatus");
+      const btn = document.getElementById("paySubmitBtn");
+      const email = document.getElementById("buyerEmail").value.trim();
+      const phone = document.getElementById("buyerPhone").value.trim();
+
+      btn.disabled = true;
+      statusEl.style.color = "#5c556b";
+      statusEl.textContent = "Creating secure order...";
+
+      try {
+        const res = await fetch(CREATE_ORDER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            item: selected.id,
+            amount: selected.amount,
+            productName: selected.name,
+            email: email,
+            phone: phone
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.id) {
+          throw new Error(data.error?.description || data.message || "Unable to create Razorpay order.");
+        }
+
+        const options = {
+          key: RAZORPAY_KEY_ID,
+          amount: data.amount,
+          currency: data.currency || "INR",
+          name: "Natori",
+          description: selected.name,
+          order_id: data.id,
+          prefill: {
+            email: email,
+            contact: phone
+          },
+          handler: function(response) {
+            const product = PRODUCT_CONFIG[selected.id];
+            const deliveryUrl = product ? product.deliveryUrl : "#";
+            closeCheckout();
+            document.getElementById("policyTitle").textContent = "Payment Successful!";
+            document.getElementById("policyBody").innerHTML =
+              `<p>Thank you! Your payment for <strong>${selected.name}</strong> is confirmed.</p>
+               <p><strong>Payment ID:</strong> ${response.razorpay_payment_id || "N/A"}</p>
+               <p style="margin-top:16px;">
+                 <a href="${deliveryUrl}" target="_blank" rel="noopener noreferrer"
+                    style="display:inline-block;background:#5a2b76;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;text-decoration:none;">
+                   Download PDF Guide →
+                 </a>
+               </p>
+               <p style="margin-top:14px;font-size:13px;color:#5c556b;">Need help? Email <a href="mailto:cosmofeed9@gmail.com">cosmofeed9@gmail.com</a></p>`;
+            document.getElementById("policyModal").classList.add("show");
+          },
+          modal: {
+            ondismiss: function() {
+              statusEl.style.color = "#b42318";
+              statusEl.textContent = "Payment cancelled. You can retry anytime.";
+              btn.disabled = false;
+            }
+          },
+          theme: { color: "#5a2b76" }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.on("payment.failed", function(resp) {
+          statusEl.style.color = "#b42318";
+          statusEl.textContent = resp.error?.description || "Payment failed. Please try again.";
+          btn.disabled = false;
+        });
+
+        rzp.open();
+        statusEl.textContent = "";
+      } catch (err) {
+        statusEl.style.color = "#b42318";
+        statusEl.textContent = err.message || "Connection error. Please try again.";
+        btn.disabled = false;
+      }
     });
 
     const POLICIES = {
