@@ -37,10 +37,10 @@
       padding: 10px 12px;
       background: #f3f4f6;
       border-radius: 8px;
-      font-size: 13px;
-      color: #333;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111;
       text-align: center;
-      word-break: break-word;
     }
     label {
       display: block;
@@ -82,7 +82,7 @@
   <div class="box">
     <h2 id="title">Complete Checkout</h2>
     <p id="msg">Apni email daalein aur payment continue karein.</p>
-    <div id="meta" class="meta">Order prepare ho raha hai...</div>
+    <div id="meta" class="meta">Amount: ₹99</div>
 
     <form id="payForm">
       <label for="emailInput">Email Address *</label>
@@ -120,7 +120,7 @@
         }
         orderData = data;
         const amountRs = (Number(data.amount) / 100).toFixed(0);
-        metaEl.textContent = `${data.productName || item} — ₹${amountRs}`;
+        metaEl.textContent = `Amount: ₹${amountRs}`;
         btn.textContent = `Pay ₹${amountRs}`;
         btn.disabled = false;
       } catch (err) {
@@ -157,11 +157,36 @@
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: "natori.online",
-        description: orderData.productName || "Digital Bundle",
+        description: "Digital Access",
         order_id: orderData.id,
         prefill: {
           email: email,
           contact: phone
+        },
+        method: {
+          upi: true,
+          card: true,
+          netbanking: true,
+          wallet: true
+        },
+        config: {
+          display: {
+            blocks: {
+              utib: {
+                name: "Pay via UPI / Card / Netbanking",
+                instruments: [
+                  { method: "upi" },
+                  { method: "card" },
+                  { method: "netbanking" },
+                  { method: "wallet" }
+                ]
+              }
+            },
+            sequence: ["block.utib"],
+            preferences: {
+              show_default_blocks: true
+            }
+          }
         },
         handler: function (response) {
           const next = new URL(SUCCESS_URL);
