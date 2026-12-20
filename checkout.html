@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - natori.online</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      background: #f6f7f9;
+      color: #111;
+    }
+    .box {
+      background: #fff;
+      padding: 28px 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      max-width: 360px;
+      width: 100%;
+    }
+    h2 { margin: 0 0 8px; font-size: 20px; }
+    p { margin: 0; font-size: 14px; color: #555; line-height: 1.45; }
+    .meta {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f3f4f6;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #333;
+      word-break: break-word;
+    }
+    button {
+      background: #111;
+      color: #fff;
+      border: 0;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #222; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2 id="title">Preparing Checkout...</h2>
+    <p id="msg">Please wait a moment.</p>
+    <div id="meta" class="meta" style="display:none;"></div>
+    <button id="payBtn" style="display:none;">Pay Now</button>
+  </div>
+
+  <script>
+    const API_URL = "https://natori-razorpay-order.maharnatori.workers.dev/";
+    const RAZORPAY_KEY_ID = "rzp_live_UEL3FsSnRR6CFe";
+    const SUCCESS_URL = "https://natori.online/success.html";
+
+    const item = new URLSearchParams(window.location.search).get("item") || "viral-hooks";
+    let rzpInstance = null;
+
+    function setMeta(text) {
+      const el = document.getElementById("meta");
+      el.textContent = text;
+      el.style.display = "block";
+    }
+
+    async function initCheckout() {
+      const titleEl = document.getElementById("title");
+      const msgEl = document.getElementById("msg");
+      const btn = document.getElementById("payBtn");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ item })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.id) {
+          throw new Error(data.error?.description || data.message || "Unable to create order");
+        }
+
+        const amountRs = (Number(data.amount) / 100).toFixed(0);
+        setMeta(`${data.productName || item} — ₹${amountRs}`);
+
+        const options = {
+          key: RAZORPAY_KEY_ID,
+          amount: data.amount,
+          currency: data.currency || "INR",
+          name: "natori.online",
+          description: data.productName || "Digital Bundle",
+          order_id: data.id,
+          prefill: {
+            email: "cosmofeed9@gmail.com"
+          },
+          handler: function (response) {
+            const next = new URL(SUCCESS_URL);
+            next.searchParams.set("item", item);
+            next.searchParams.set("order_id", response.razorpay_order_id || data.id);
+            next.searchParams.set("payment_id", response.razorpay_payment_id || "");
+            window.location.href = next.toString();
+          },
+          modal: {
+            ondismiss: function () {
+              titleEl.textContent = "Payment Cancelled";
+              msgEl.textContent = "Popup close ho gaya. Dobara try karne ke liye neeche click karein.";
+              btn.style.display = "block";
+            }
+          },
+          theme: { color: "#111111" }
+        };
+
+        rzpInstance = new Razorpay(options);
+        rzpInstance.on("payment.failed", function (resp) {
+          titleEl.textContent = "Payment Failed";
+          msgEl.textContent = resp.error?.description || "Please try again.";
+          btn.style.display = "block";
+        });
+
+        rzpInstance.open();
+
+        titleEl.textContent = "Complete Payment";
+        msgEl.textContent = "Razorpay popup open ho raha hai. Agar nahi dikhe toh neeche dabayein.";
+        btn.style.display = "block";
+        btn.onclick = function () {
+          if (rzpInstance) rzpInstance.open();
+        };
+      } catch (err) {
+        titleEl.textContent = "Checkout Error";
+        msgEl.textContent = err.message || "Something went wrong. Please refresh.";
+        btn.textContent = "Retry";
+        btn.style.display = "block";
+        btn.onclick = initCheckout;
+      }
+    }
+
+    initCheckout();
+  </script>
+</body>
+</html>
