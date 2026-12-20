@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Successful - natori.online</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      background: #f6f7f9;
+      color: #111;
+    }
+    .card {
+      background: #fff;
+      padding: 28px 24px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+    .badge {
+      display: inline-block;
+      background: #ecfdf5;
+      color: #047857;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 14px; font-size: 14px; color: #555; line-height: 1.5; }
+    .details {
+      text-align: left;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+    .details div { margin: 4px 0; }
+    .btn {
+      display: block;
+      text-decoration: none;
+      background: #111;
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn:hover { background: #222; }
+    .support { margin-top: 16px; font-size: 12px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">Payment Verified</div>
+    <h1>Order Confirmed</h1>
+    <p>Aapka access link ready hai. Neeche button se Telegram join karein.</p>
+
+    <div class="details">
+      <div><strong>Item:</strong> <span id="itemVal">-</span></div>
+      <div><strong>Order ID:</strong> <span id="orderVal">-</span></div>
+      <div><strong>Payment ID:</strong> <span id="payVal">-</span></div>
+    </div>
+
+    <a class="btn" href="https://t.me/jndianmmshindi" target="_blank" rel="noopener noreferrer">
+      Join Telegram Access
+    </a>
+
+    <div class="support">
+      Need help? Contact <a href="mailto:cosmofeed9@gmail.com">cosmofeed9@gmail.com</a>
+    </div>
+  </div>
+
+  <script>
+    const q = new URLSearchParams(window.location.search);
+    document.getElementById("itemVal").textContent = q.get("item") || "viral-hooks";
+    document.getElementById("orderVal").textContent = q.get("order_id") || "N/A";
+    document.getElementById("payVal").textContent = q.get("payment_id") || "N/A";
+  </script>
+</body>
+</html>
