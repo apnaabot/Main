@@ -7,7 +7,24 @@
   <title>Checkout - natori.online</title>
   <link rel="preconnect" href="https://checkout.razorpay.com" />
   <link rel="preconnect" href="https://natori-razorpay-order.maharnatori.workers.dev" />
+  <link rel="preconnect" href="https://connect.facebook.net" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1772759943801625');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1772759943801625&ev=PageView&noscript=1" />
+  </noscript>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -150,6 +167,16 @@
       if (!orderData || !orderData.id) {
         btn.disabled = false;
         return;
+      }
+
+      const amountNum = Number(orderData.amount) ? Number(orderData.amount) / 100 : 99;
+      if (typeof fbq === "function") {
+        fbq("track", "InitiateCheckout", {
+          value: amountNum,
+          currency: orderData.currency || "INR",
+          content_ids: [item],
+          content_type: "product"
+        }, { eventID: `ic_${orderData.id}` });
       }
 
       const options = {
