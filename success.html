@@ -3,7 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
   <title>Payment Successful - natori.online</title>
+  <link rel="preconnect" href="https://connect.facebook.net">
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1772759943801625');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1772759943801625&ev=PageView&noscript=1" />
+  </noscript>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -86,9 +104,41 @@
 
   <script>
     const q = new URLSearchParams(window.location.search);
-    document.getElementById("itemVal").textContent = q.get("item") || "viral-hooks";
-    document.getElementById("orderVal").textContent = q.get("order_id") || "N/A";
-    document.getElementById("payVal").textContent = q.get("payment_id") || "N/A";
+    const item = q.get("item") || "viral-hooks";
+    const orderId = q.get("order_id") || "N/A";
+    const paymentId = q.get("payment_id") || "N/A";
+
+    document.getElementById("itemVal").textContent = item;
+    document.getElementById("orderVal").textContent = orderId;
+    document.getElementById("payVal").textContent = paymentId;
+
+    const hasValidOrder = orderId !== "N/A" && orderId.trim() !== "";
+    const hasValidPayment = paymentId !== "N/A" && paymentId.trim() !== "";
+    const dedupKey = `purchase_tracked_${orderId}`;
+
+    if (hasValidOrder && hasValidPayment && typeof fbq === "function") {
+      let alreadySent = false;
+      try {
+        alreadySent = sessionStorage.getItem(dedupKey) === "1";
+      } catch (_) {}
+
+      if (!alreadySent) {
+        const rawAmount = Number(q.get("amount"));
+        const purchaseValue = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : 99;
+
+        fbq("track", "Purchase", {
+          value: purchaseValue,
+          currency: "INR",
+          content_ids: [item],
+          content_type: "product",
+          order_id: orderId
+        }, { eventID: orderId });
+
+        try {
+          sessionStorage.setItem(dedupKey, "1");
+        } catch (_) {}
+      }
+    }
   </script>
 </body>
 </html>
